@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario Integridad - Sistema de Gestión</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --success: #06d6a0;
+            --warning: #ffd166;
+            --danger: #ef476f;
+            --dark: #1e1e2c;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --gray-light: #e9ecef;
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            --border-radius: 12px;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: var(--transition);
+            box-shadow: var(--box-shadow);
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 0 0.5rem;
+        }
+
+        .sidebar-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-logo i {
+            margin-right: 0.5rem;
+            background: white;
+            color: var(--primary);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-menu {
+            list-style: none;
+            margin-top: 1rem;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 0.85rem 1rem;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .nav-link i {
+            margin-right: 0.75rem;
+            font-size: 1.1rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 1rem 0.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.75rem;
+            font-weight: 600;
+        }
+
+        .user-details {
+            flex-grow: 1;
+        }
+
+        .user-name {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .logout-btn i {
+            margin-right: 0.5rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+            transition: var(--transition);
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1px solid var(--gray-light);
+            border-radius: 50px;
+            font-size: 0.9rem;
+            width: 250px;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .notification-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 1px solid var(--gray-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark);
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .notification-btn:hover {
+            background: var(--gray-light);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            opacity: 0.2;
+        }
+
+        .stat-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-title {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .trend-up {
+            color: var(--success);
+        }
+
+        .trend-down {
+            color: var(--danger);
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 0.9rem;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--gray-light);
+            color: var(--dark);
+        }
+
+        .btn-outline:hover {
+            background: var(--gray-light);
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            border-radius: var(--border-radius);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--gray);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .table tbody tr {
+            transition: var(--transition);
+        }
+
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.35rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: rgba(6, 214, 160, 0.15);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(255, 209, 102, 0.15);
+            color: #e6b400;
+        }
+
+        .badge-danger {
+            background: rgba(239, 71, 111, 0.15);
+            color: var(--danger);
+        }
+
+        .badge-info {
+            background: rgba(67, 97, 238, 0.15);
+            color: var(--primary);
+        }
+
+        .badge-secondary {
+            background: var(--gray-light);
+            color: var(--gray);
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            background: white;
+            transition: var(--transition);
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        /* Login Page */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f5f7fb 0%, #c3cfe2 100%);
+            padding: 1rem;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 420px;
+            overflow: hidden;
+            transition: var(--transition);
+            transform: translateY(0);
+        }
+
+        .login-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .login-logo {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .login-body {
+            padding: 2rem;
+        }
+
+        .login-footer {
+            padding: 1.5rem 2rem;
+            background: #f8f9fa;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* Utilities */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .mb-0 {
+            margin-bottom: 0;
+        }
+
+        .mt-1 {
+            margin-top: 0.5rem;
+        }
+
+        .mt-2 {
+            margin-top: 1rem;
+        }
+
+        .mt-3 {
+            margin-top: 1.5rem;
+        }
+
+        .mb-1 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 1rem;
+        }
+
+        .mb-3 {
+            margin-bottom: 1.5rem;
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .menu-toggle {
+                display: block !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .search-input {
+                width: 100%;
+            }
+            
+            .grid-cols-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .menu-toggle {
+            display: none;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            width: 40px;
+            height: 40px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* View transitions */
+        .view {
+            display: none;
+        }
+        
+        .view.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Chart placeholder */
+        .chart-placeholder {
+            height: 300px;
+            background: linear-gradient(135deg, #f5f7fb 0%, #e4e8f5 100%);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        /* Request item */
+        .request-item {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            background: white;
+            margin-bottom: 1rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid;
+            transition: var(--transition);
+        }
+
+        .request-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .request-approved {
+            border-left-color: var(--success);
+        }
+
+        .request-pending {
+            border-left-color: var(--warning);
+        }
+
+        .request-rejected {
+            border-left-color: var(--danger);
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .request-title {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .request-meta {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-bottom: 0.25rem;
+        }
+
+        .request-time {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        /* Loading spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(67, 97, 238, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background: white;
+            color: var(--dark);
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 10000;
+            animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+            transform: translateX(100%);
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .toast.info {
+            border-left: 4px solid var(--primary);
+        }
+
+        @keyframes toastIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        @keyframes toastOut {
+            from { transform: translateX(0); }
+            to { transform: translateX(100%); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Section -->
+    <div id="loginSection" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo"><i class="fas fa-boxes"></i></div>
+                <h1 class="login-title">Inventario Integridad</h1>
+                <p class="login-subtitle">Sistema de Gestión de Inventario con Control Interno</p>
+            </div>
+            <div class="login-body">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" id="email" class="form-control" placeholder="usuario@universidad.edu" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <input type="password" id="password" class="form-control" placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Iniciar Sesión</button>
+                </form>
+            </div>
+            <div class="login-footer">
+    <h3>Credenciales de prueba</h3>
+    <p><strong>Administrador</strong></p>
+    <ul>
+        <li>Usuario: <code>admin@universidad.edu</code></li>
+        <li>Contraseña: <code>sistemas</code></li>
+    </ul>
+
+    <p><strong>Clientes</strong></p>
+    <ul>
+        <li>
+            Usuario: <code>juan.perez@universidad.edu</code><br>
+            Contraseña: <code>contabilidad</code>
+        </li>
+        <li>
+            Usuario: <code>maria.garcia@universidad.edu</code><br>
+            Contraseña: <code>recursos humanos</code>
+        </li>
+    </ul>
+</div>
+
+        </div>
+    </div>
+
+    <!-- Main App Section -->
+    <div id="appSection" class="app-container hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-boxes"></i>
+                    <span>Inventario</span>
+                </div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active" data-view="dashboard">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-view="products">
+                        <i class="fas fa-box"></i>
+                        <span>Productos</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-view="requests">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Solicitudes</span>
+                    </a>
+                </li>
+                <li class="nav-item admin-only hidden">
+                    <a href="#" class="nav-link" data-view="audit">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Auditoría</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">JS</div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">Juan Sánchez</div>
+                        <div class="user-role" id="userRole">Administrador</div>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Cerrar Sesión</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div>
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title" id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="header-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" class="search-input" placeholder="Buscar...">
+                    </div>
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard View -->
+            <div id="dashboardView" class="view active">
+                <div class="stats-grid" id="statsCards"></div>
+                
+                <div class="grid grid-cols-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Solicitudes Recientes</h2>
+                            <div class="card-actions">
+                                <button class="btn btn-outline btn-sm">Ver todas</button>
+                            </div>
+                        </div>
+                        <div class="card-content" id="recentRequests"></div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Productos con Stock Bajo</h2>
+                        </div>
+                        <div class="card-content" id="lowStockProducts"></div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Resumen de Actividad</h2>
+                    </div>
+                    <div class="card-content">
+                        <div class="chart-placeholder">
+                            <i class="fas fa-chart-bar" style="font-size: 2rem; margin-right: 1rem;"></i>
+                            Gráfico de actividad (simulado)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products View -->
+            <div id="productsView" class="view">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Inventario Actual</h2>
+                        <div class="card-actions">
+                            <button class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus"></i>
+                                Nuevo Producto
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div class="table-container">
+                            <table class="table" id="productsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Nombre</th>
+                                        <th>Categoría</th>
+                                        <th>Cantidad</th>
+                                        <th>Stock Mínimo</th>
+                                        <th>Estado</th>
+                                        <th class="admin-only hidden">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Requests View -->
+            <div id="requestsView" class="view">
+                <div id="newRequestForm" class="card mb-3 hidden">
+                    <div class="card-header">
+                        <h2 class="card-title">Nueva Solicitud</h2>
+                    </div>
+                    <div class="card-content">
+                        <form id="requestForm">
+                            <div class="grid grid-cols-2">
+                                <div class="form-group">
+                                    <label for="productSelect" class="form-label">Producto *</label>
+                                    <select id="productSelect" class="form-select" required>
+                                        <option value="">Seleccione un producto</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="requestType" class="form-label">Tipo de Solicitud *</label>
+                                    <select id="requestType" class="form-select" required>
+                                        <option value="entrada">Entrada (Agregar stock)</option>
+                                        <option value="salida" selected>Salida (Retirar stock)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="requestQuantity" class="form-label">Cantidad *</label>
+                                    <input type="number" id="requestQuantity" class="form-control" min="1" value="1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="requestReason" class="form-label">Motivo de la Solicitud *</label>
+                                    <input type="text" id="requestReason" class="form-control" placeholder="Describa el motivo de la solicitud..." required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i>
+                                Enviar Solicitud
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title" id="requestsListTitle">Historial de Solicitudes</h2>
+                        <div class="card-actions">
+                            <button class="btn btn-outline btn-sm">Filtrar</button>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div class="table-container">
+                            <table class="table" id="requestsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Cantidad</th>
+                                        <th>Tipo</th>
+                                        <th class="admin-only hidden">Solicitante</th>
+                                        <th>Motivo</th>
+                                        <th>Estado</th>
+                                        <th>Fecha</th>
+                                        <th class="admin-only hidden">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="requestsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit View -->
+            <div id="auditView" class="view">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Registro de Auditoría</h2>
+                        <div class="card-actions">
+                            <button class="btn btn-outline btn-sm">Exportar</button>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div class="table-container">
+                            <table class="table" id="auditTable">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha y Hora</th>
+                                        <th>Usuario</th>
+                                        <th>Acción</th>
+                                        <th>Descripción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="auditTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let currentUser = null;
+        let currentView = 'dashboard';
+        
+        // Sample data
+        const users = [
+            { id: '1', name: 'Administrador Sistema', role: 'admin', email: 'admin@universidad.edu', department: 'Sistemas' },
+            { id: '2', name: 'Juan Pérez', role: 'client', email: 'juan.perez@universidad.edu', department: 'Contabilidad' },
+            { id: '3', name: 'María García', role: 'client', email: 'maria.garcia@universidad.edu', department: 'Recursos Humanos' }
+        ];
+
+        let products = [
+            { id: '1', code: 'LAP-001', name: 'Laptop Dell XPS 13', category: 'Tecnología', quantity: 15, minStock: 5, unit: 'unidades', lastUpdated: new Date() },
+            { id: '2', code: 'MON-002', name: 'Monitor 24" HP', category: 'Tecnología', quantity: 8, minStock: 3, unit: 'unidades', lastUpdated: new Date() },
+            { id: '3', code: 'DES-003', name: 'Escritorio ejecutivo', category: 'Mobiliario', quantity: 12, minStock: 4, unit: 'unidades', lastUpdated: new Date() },
+            { id: '4', code: 'SIL-004', name: 'Silla ergonómica', category: 'Mobiliario', quantity: 2, minStock: 5, unit: 'unidades', lastUpdated: new Date() }
+        ];
+
+        let requests = [
+            { 
+                id: '1', userId: '2', userName: 'Juan Pérez', userDepartment: 'Contabilidad',
+                productId: '1', productName: 'Laptop Dell XPS 13', quantity: 2, type: 'salida', 
+                reason: 'Nuevo personal en departamento', status: 'approved', 
+                createdAt: new Date(Date.now() - 172800000), processedAt: new Date(Date.now() - 172700000), 
+                processedBy: 'Administrador Sistema'
+            },
+            { 
+                id: '2', userId: '3', userName: 'María García', userDepartment: 'Recursos Humanos',
+                productId: '4', productName: 'Silla ergonómica', quantity: 1, type: 'salida', 
+                reason: 'Reemplazo de mobiliario dañado', status: 'pending', 
+                createdAt: new Date(Date.now() - 86400000)
+            }
+        ];
+
+        let auditLogs = [
+            { id: '1', userId: '1', userName: 'Administrador Sistema', action: 'APROBACIÓN', description: 'Aprobó solicitud de 2 Laptop Dell XPS 13 para Juan Pérez', timestamp: new Date(Date.now() - 172700000) },
+            { id: '2', userId: '2', userName: 'Juan Pérez', action: 'SOLICITUD', description: 'Solicitó 2 Laptop Dell XPS 13 para nuevo personal', timestamp: new Date(Date.now() - 172800000) },
+            { id: '3', userId: '3', userName: 'María García', action: 'SOLICITUD', description: 'Solicitó 1 Silla ergonómica para reemplazo', timestamp: new Date(Date.now() - 86400000) }
+        ];
+
+        // Event Listeners
+        document.getElementById('loginForm').addEventListener('submit', handleLogin);
+        document.getElementById('requestForm').addEventListener('submit', handleNewRequest);
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                showView(this.getAttribute('data-view'));
+            });
+        });
+
+        // Login Function
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const user = users.find(u => u.email === email);
+            
+            if (user) {
+                currentUser = user;
+                addAuditLog('LOGIN', 'Inició sesión en el sistema');
+                showApp();
+                showToast('success', `Bienvenido, ${user.name}`);
+            } else {
+                showToast('error', 'Credenciales incorrectas. Use: admin@universidad.edu, juan.perez@universidad.edu o maria.garcia@universidad.edu');
+            }
+        }
+
+        // Show Toast Notification
+        function showToast(type, message) {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Show App
+        function showApp() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('appSection').classList.remove('hidden');
+            
+            updateUserInterface();
+            showView('dashboard');
+        }
+
+        // Update User Interface based on role
+        function updateUserInterface() {
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userRole').textContent = currentUser.role === 'admin' ? 'Administrador' : 'Cliente';
+            document.getElementById('userAvatar').textContent = currentUser.name.split(' ').map(n => n[0]).join('');
+            
+            if (currentUser.role === 'admin') {
+                document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
+                document.getElementById('requestsListTitle').textContent = 'Todas las Solicitudes';
+            } else {
+                document.getElementById('newRequestForm').classList.remove('hidden');
+                document.getElementById('requestsListTitle').textContent = 'Mis Solicitudes';
+                populateProductSelect();
+            }
+        }
+
+        // Toggle Sidebar (mobile)
+        function toggleSidebar() {
+            document.querySelector('.sidebar').classList.toggle('open');
+        }
+
+        // Navigation
+        function showView(view) {
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            document.querySelector(`.nav-link[data-view="${view}"]`).classList.add('active');
+            
+            // Hide all views
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            
+            // Show selected view
+            document.getElementById(view + 'View').classList.add('active');
+            document.getElementById('pageTitle').textContent = 
+                view === 'dashboard' ? 'Dashboard' :
+                view === 'products' ? 'Productos' :
+                view === 'requests' ? 'Solicitudes' : 'Auditoría';
+            
+            currentView = view;
+            
+            // Load view content
+            switch(view) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'products':
+                    loadProducts();
+                    break;
+                case 'requests':
+                    loadRequests();
+                    break;
+                case 'audit':
+                    loadAudit();
+                    break;
+            }
+        }
+
+        // Load Dashboard
+        function loadDashboard() {
+            const lowStockProducts = products.filter(p => p.quantity <= p.minStock).length;
+            const totalProducts = products.length;
+            const totalItems = products.reduce((sum, p) => sum + p.quantity, 0);
+            const pendingRequests = requests.filter(r => r.status === 'pending').length;
+
+            // Stats Cards
+            const statsHTML = `
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(67, 97, 238, 0.1); color: var(--primary);">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-title">Total Productos</div>
+                        <div class="stat-value">${totalProducts}</div>
+                        <div class="stat-trend">
+                            <span>Gestión de inventario</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(6, 214, 160, 0.1); color: var(--success);">
+                        <i class="fas fa-cubes"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-title">Total Items</div>
+                        <div class="stat-value">${totalItems}</div>
+                        <div class="stat-trend">
+                            <span>En stock</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(255, 209, 102, 0.1); color: #e6b400;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-title">Stock Bajo</div>
+                        <div class="stat-value">${lowStockProducts}</div>
+                        <div class="stat-trend">
+                            ${lowStockProducts > 0 ? '<span class="trend-down">¡Atención requerida!</span>' : '<span>Todo en orden</span>'}
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(239, 71, 111, 0.1); color: var(--danger);">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-title">Solicitudes Pendientes</div>
+                        <div class="stat-value">${pendingRequests}</div>
+                        <div class="stat-trend">
+                            ${pendingRequests > 0 ? '<span class="trend-down">Por revisar</span>' : '<span>Al día</span>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('statsCards').innerHTML = statsHTML;
+
+            // Recent Requests
+            let recentRequestsHTML = '';
+            const recentRequests = currentUser.role === 'admin' ? 
+                requests.filter(r => r.status === 'pending').slice(0, 5) : 
+                requests.filter(r => r.userId === currentUser.id).slice(0, 5);
+            
+            if (recentRequests.length > 0) {
+                recentRequests.forEach(request => {
+                    const statusClass = request.status === 'approved' ? 'request-approved' : 
+                                      request.status === 'rejected' ? 'request-rejected' : 'request-pending';
+                    
+                    recentRequestsHTML += `
+                        <div class="request-item ${statusClass}">
+                            <div class="request-header">
+                                <div class="request-title">${request.userName} - ${request.productName}</div>
+                                <span class="badge ${request.status === 'approved' ? 'badge-success' : request.status === 'rejected' ? 'badge-danger' : 'badge-warning'}">
+                                    ${request.status === 'approved' ? 'Aprobada' : request.status === 'rejected' ? 'Rechazada' : 'Pendiente'}
+                                </span>
+                            </div>
+                            <div class="request-meta">Cantidad: ${request.quantity} | Tipo: ${request.type === 'entrada' ? 'Entrada' : 'Salida'}</div>
+                            <div class="request-meta">${request.reason}</div>
+                            <div class="request-time">${request.createdAt.toLocaleString()}</div>
+                        </div>
+                    `;
+                });
+            } else {
+                recentRequestsHTML = '<p class="text-center" style="color: var(--gray); padding: 2rem;">No hay solicitudes recientes</p>';
+            }
+            
+            document.getElementById('recentRequests').innerHTML = recentRequestsHTML;
+
+            // Low Stock Products
+            let lowStockHTML = '';
+            const criticalProducts = products.filter(p => p.quantity <= p.minStock);
+            
+            if (criticalProducts.length > 0) {
+                criticalProducts.forEach(product => {
+                    lowStockHTML += `
+                        <div class="request-item request-rejected">
+                            <div class="request-header">
+                                <div class="request-title">${product.name}</div>
+                                <span class="badge badge-danger">${product.quantity}/${product.minStock}</span>
+                            </div>
+                            <div class="request-meta">Código: ${product.code} | Categoría: ${product.category}</div>
+                            <div class="request-time">Última actualización: ${product.lastUpdated.toLocaleDateString()}</div>
+                        </div>
+                    `;
+                });
+            } else {
+                lowStockHTML = '<p class="text-center" style="color: var(--gray); padding: 2rem;">No hay productos con stock crítico</p>';
+            }
+            
+            document.getElementById('lowStockProducts').innerHTML = lowStockHTML;
+        }
+
+        // Load Products
+        function loadProducts() {
+            const tableBody = document.getElementById('productsTableBody');
+            tableBody.innerHTML = products.map(product => {
+                const status = product.quantity <= product.minStock ? 'Crítico' : 
+                              product.quantity <= product.minStock * 2 ? 'Bajo' : 'Normal';
+                const statusClass = product.quantity <= product.minStock ? 'badge-danger' : 
+                                   product.quantity <= product.minStock * 2 ? 'badge-warning' : 'badge-success';
+                
+                return `
+                    <tr>
+                        <td class="font-mono">${product.code}</td>
+                        <td>${product.name}</td>
+                        <td>${product.category}</td>
+                        <td>${product.quantity}</td>
+                        <td>${product.minStock}</td>
+                        <td><span class="badge ${statusClass}">${status}</span></td>
+                        ${currentUser.role === 'admin' ? `
+                            <td>
+                                <button class="btn btn-outline btn-sm" onclick="editProduct('${product.id}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-outline btn-sm" onclick="deleteProduct('${product.id}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        ` : ''}
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Load Requests
+        function loadRequests() {
+            const filteredRequests = currentUser.role === 'admin' ? 
+                requests : requests.filter(r => r.userId === currentUser.id);
+
+            const tableBody = document.getElementById('requestsTableBody');
+            tableBody.innerHTML = filteredRequests.map(request => {
+                const statusClass = request.status === 'approved' ? 'badge-success' : 
+                                   request.status === 'rejected' ? 'badge-danger' : 'badge-warning';
+                const statusText = request.status === 'approved' ? 'Aprobada' : 
+                                  request.status === 'rejected' ? 'Rechazada' : 'Pendiente';
+                const typeClass = request.type === 'entrada' ? 'badge-info' : 'badge-secondary';
+                const typeText = request.type === 'entrada' ? 'Entrada' : 'Salida';
+
+                return `
+                    <tr>
+                        <td>${request.productName}</td>
+                        <td>${request.quantity}</td>
+                        <td><span class="badge ${typeClass}">${typeText}</span></td>
+                        ${currentUser.role === 'admin' ? `<td>${request.userName}</td>` : ''}
+                        <td>${request.reason}</td>
+                        <td><span class="badge ${statusClass}">${statusText}</span></td>
+                        <td>${request.createdAt.toLocaleString()}</td>
+                        ${currentUser.role === 'admin' && request.status === 'pending' ? `
+                            <td>
+                                <div class="flex" style="gap: 0.5rem;">
+                                    <button class="btn btn-success btn-sm" onclick="processRequest('${request.id}', true)">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn btn-danger btn-sm" onclick="processRequest('${request.id}', false)">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        ` : (currentUser.role === 'admin' ? '<td>-</td>' : '')}
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Load Audit
+        function loadAudit() {
+            if (currentUser.role !== 'admin') return;
+            
+            const tableBody = document.getElementById('auditTableBody');
+            tableBody.innerHTML = auditLogs.map(log => {
+                const actionClass = log.action === 'APROBACIÓN' ? 'badge-success' :
+                                   log.action === 'RECHAZO' ? 'badge-error' :
+                                   log.action === 'SOLICITUD' ? 'badge-info' :
+                                   (log.action === 'LOGIN' || log.action === 'LOGOUT') ? 'badge-secondary' :
+                                   'badge-secondary';
+
+                return `
+                    <tr>
+                        <td>${log.timestamp.toLocaleString()}</td>
+                        <td>${log.userName}</td>
+                        <td><span class="badge ${actionClass}">${log.action}</span></td>
+                        <td>${log.description}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Populate Product Select
+        function populateProductSelect() {
+            const select = document.getElementById('productSelect');
+            select.innerHTML = '<option value="">Seleccione un producto</option>' +
+                products.map(product => 
+                    `<option value="${product.id}">${product.name} (${product.quantity} disponibles)</option>`
+                ).join('');
+        }
+
+        // Handle New Request
+        function handleNewRequest(e) {
+            e.preventDefault();
+            
+            const productId = document.getElementById('productSelect').value;
+            const quantity = parseInt(document.getElementById('requestQuantity').value);
+            const type = document.getElementById('requestType').value;
+            const reason = document.getElementById('requestReason').value;
+
+            if (!productId || quantity <= 0 || !reason) {
+                showToast('error', 'Complete todos los campos obligatorios');
+                return;
+            }
+
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            // Validar stock disponible para salidas
+            if (type === 'salida' && product.quantity < quantity) {
+                showToast('error', `Stock insuficiente. Disponible: ${product.quantity}, Solicitado: ${quantity}`);
+                return;
+            }
+
+            const request = {
+                id: Date.now().toString(),
+                userId: currentUser.id,
+                userName: currentUser.name,
+                userDepartment: currentUser.department || '',
+                productId: productId,
+                productName: product.name,
+                quantity: quantity,
+                type: type,
+                reason: reason,
+                status: 'pending',
+                createdAt: new Date()
+            };
+
+            requests.unshift(request);
+            addAuditLog('SOLICITUD', `Solicitó ${quantity} ${product.name} (${type})`);
+            
+            // Reset form
+            document.getElementById('requestForm').reset();
+            document.getElementById('requestQuantity').value = 1;
+            
+            showToast('success', 'Solicitud enviada para aprobación');
+            loadRequests();
+            if (currentView === 'dashboard') loadDashboard();
+        }
+
+        // Process Request (Admin)
+        function processRequest(requestId, approve) {
+            const request = requests.find(r => r.id === requestId);
+            if (!request) return;
+
+            let comments = '';
+            if (approve) {
+                comments = prompt('Ingrese comentarios de aprobación (opcional):') || '';
+            } else {
+                comments = prompt('Ingrese motivo del rechazo:');
+                if (!comments) return;
+            }
+
+            // Update request
+            request.status = approve ? 'approved' : 'rejected';
+            request.processedAt = new Date();
+            request.processedBy = currentUser.name;
+            request.comments = comments;
+
+            if (approve) {
+                // Update inventory
+                const product = products.find(p => p.id === request.productId);
+                if (product) {
+                    product.quantity = request.type === 'entrada' ? 
+                        product.quantity + request.quantity : 
+                        product.quantity - request.quantity;
+                    product.lastUpdated = new Date();
+                }
+            }
+
+            const action = approve ? 'APROBACIÓN' : 'RECHAZO';
+            addAuditLog(action, `${approve ? 'Aprobó' : 'Rechazó'} solicitud de ${request.quantity} ${request.productName} para ${request.userName}`);
+            
+            showToast('success', `Solicitud ${approve ? 'aprobada' : 'rechazada'} correctamente`);
+            loadRequests();
+            if (currentView === 'dashboard') loadDashboard();
+            if (currentView === 'products') loadProducts();
+        }
+
+        // Add Audit Log
+        function addAuditLog(action, description) {
+            const log = {
+                id: Date.now().toString(),
+                userId: currentUser.id,
+                userName: currentUser.name,
+                action: action,
+                description: description,
+                timestamp: new Date()
+            };
+            auditLogs.unshift(log);
+        }
+
+        // Edit Product (Admin - placeholder)
+        function editProduct(productId) {
+            showToast('info', 'Funcionalidad de edición en desarrollo');
+        }
+
+        // Delete Product (Admin - placeholder)
+        function deleteProduct(productId) {
+            if (confirm('¿Está seguro de que desea eliminar este producto?')) {
+                products = products.filter(p => p.id !== productId);
+                addAuditLog('ELIMINACIÓN', `Eliminó producto del inventario`);
+                showToast('success', 'Producto eliminado correctamente');
+                loadProducts();
+                if (currentView === 'dashboard') loadDashboard();
+            }
+        }
+
+        // Logout
+        function logout() {
+            addAuditLog('LOGOUT', 'Cerró sesión del sistema');
+            currentUser = null;
+            document.getElementById('appSection').classList.add('hidden');
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('loginForm').reset();
+            showToast('info', 'Sesión cerrada correctamente');
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // App is ready
+            console.log('Sistema de Inventario Integridad cargado');
+        });
+    </script>
+</body>
+</html>
